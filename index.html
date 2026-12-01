@@ -25,6 +25,148 @@
 	  <div class="h-entry">
 		
 
+		<a href="https://omololuakapo.com/2026/12/01/how-to-optimize-build-times.html" class="u-url"><time class="dt-published" datetime="2026-12-01 01:37:21 -0600">Dec 1, 2026</time></a>
+
+		<div class="e-content">
+			 <p>🚀 How to Optimize Build Times in Your Pipeline</p>
+<p><img src="https://omololuakapo.com/uploads/2026/2026-12-01-article-36-diagram.png" alt=""></p>
+<p>A slow pipeline is a quiet tax on every developer on the team.</p>
+<p>Every push waits. Every fix waits. Every small change sits in a queue while the build runs, and the team learns to work around the wait instead of fixing it.</p>
+<p>The build is not slow because the team is slow. It is slow because the pipeline is doing work it does not need to do, in an order that wastes time, over and over again.</p>
+<p>Here is a simple way to think about it, using the factory from <a href="https://omololuakapo.com/2026/11/24/013242.html">this article</a>:</p>
+<h3 id="-a-fast-factory-does-not-rebuild-the-whole-product-for-every-small-change-it-reuses-what-is-already-built-runs-stations-in-parallel-and-only-touches-the-part-that-changed">🏭 A fast factory does not rebuild the whole product for every small change. It reuses what is already built, runs stations in parallel, and only touches the part that changed.</h3>
+<p>Your pipeline should work the same way.</p>
+<hr>
+<h3 id="1-measure-before-you-fix-anything">1️⃣ Measure Before You Fix Anything</h3>
+<p>Do not guess where the time goes. Look at the build logs and find the slowest stage.</p>
+<p>Most slow pipelines have one stage doing most of the damage. It might be installing dependencies, running the full test suite, or building a large container image. Until you know which one it is, every fix is a guess.</p>
+<p>Measure the time of each stage, write it down, and fix the biggest one first. Then measure again.</p>
+<p>A pipeline you do not measure is a pipeline you cannot improve.</p>
+<h3 id="2-cache-what-does-not-change">2️⃣ Cache What Does Not Change</h3>
+<p>Every build installs the same dependencies and rebuilds the same layers. That work rarely changes between builds, so there is no reason to repeat it every time.</p>
+<p>Cache your dependencies, your build layers, and your tools. When nothing in them has changed, the pipeline should reuse the cached copy and move on in seconds.</p>
+<p>This one change alone can cut minutes from a build. It is also the easiest win, because it needs no change to your code.</p>
+<h3 id="3-build-only-what-changed">3️⃣ Build Only What Changed</h3>
+<p>A small change to one service should not rebuild the whole system.</p>
+<p>Split the build by service or by module, and only build the parts that changed. The rest is already built, tested, and ready.</p>
+<p>This is the same idea as building once and deploying everywhere, <a href="https://omololuakapo.com/2026/11/24/013242.html">as described in this article</a>. Build the changed part once, then reuse it everywhere it needs to go.</p>
+<h3 id="4-run-steps-in-parallel">4️⃣ Run Steps in Parallel</h3>
+<p>Many pipelines run every step one after another, even when the steps do not depend on each other.</p>
+<p>Tests, linting, security scans, and image builds can often run at the same time. If four steps each take two minutes, running them in sequence takes eight minutes. Running them in parallel takes about two.</p>
+<p>Look for steps that wait for no one, and let them run side by side.</p>
+<h3 id="5-make-tests-give-feedback-faster">5️⃣ Make Tests Give Feedback Faster</h3>
+<p>Tests are often the longest stage in the pipeline, and they are also the stage developers wait on most.</p>
+<p>Split the tests into fast and slow groups. Run the fast unit tests first, so a broken change fails in seconds instead of minutes. Run the slower integration tests after, or in parallel.</p>
+<p>A test suite that takes twenty minutes to say no is a test suite the team will start to ignore. Fast feedback keeps the team trusting the pipeline.</p>
+<h3 id="6-keep-images-and-artifacts-lean">6️⃣ Keep Images and Artifacts Lean</h3>
+<p>A large container image takes longer to build, longer to push, and longer to pull. Every extra layer and unused tool inside it adds time to every build.</p>
+<p>Use a slim base image, copy only the files the application needs, and leave build tools out of the final image. A smaller image moves faster at every step.</p>
+<hr>
+<h3 id="-slow-build-vs-fast-build">📊 Slow Build vs. Fast Build</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Slow build</th>
+<th>Fast build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dependencies</td>
+<td>Installed from scratch every time</td>
+<td>Cached and reused</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Rebuilds everything on every change</td>
+<td>Builds only what changed</td>
+</tr>
+<tr>
+<td>Steps</td>
+<td>Run one after another</td>
+<td>Independent steps run in parallel</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>One long suite, feedback at the end</td>
+<td>Fast tests first, slow tests after</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>Large, with build tools included</td>
+<td>Slim, only what the app needs</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>Minutes before you know it failed</td>
+<td>Seconds for the common failures</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="-build-speed-checklist">✅ Build Speed Checklist</h3>
+<p>Before you call your pipeline fast, ask:</p>
+<p>✅ Do you know which stage takes the longest, from real build logs?</p>
+<p>✅ Are dependencies and build layers cached between runs?</p>
+<p>✅ Does a small change rebuild only the part that changed?</p>
+<p>✅ Do independent steps run in parallel instead of in sequence?</p>
+<p>✅ Do fast tests fail a broken change in seconds, not minutes?</p>
+<p>✅ Is your final image slim, with only the files the app needs?</p>
+<h3 id="-the-bottom-line">🎯 The Bottom Line</h3>
+<p>A slow build is not a fact of life.</p>
+<p>It is a list of repeated work, and every item on that list can be removed, cached, split, or run in parallel.</p>
+<p>🏭 Measure first, then fix the biggest stage.</p>
+<p>⚡ Cache what does not change, build only what did, and run the rest in parallel.</p>
+<p>🧪 And keep feedback fast, because a pipeline the team trusts is a pipeline the team actually uses.</p>
+<p>💬 How long does your pipeline take today, and which stage eats most of that time? 👇</p>
+<p>#DevOps #CICD #DevOps #CloudNative #GitOps #SRE #CloudComputing #SoftwareEngineering</p>
+
+		</div>
+	  </div>
+	
+	  <div class="h-entry">
+		
+
+		<a href="https://omololuakapo.com/2026/11/30/kubernetes-part-still-trying-to.html" class="u-url"><time class="dt-published" datetime="2026-11-30 12:28:33 -0600">Nov 30, 2026</time></a>
+
+		<div class="e-content">
+			 <h2 id="kubernetes-part-4">Kubernetes Part 4</h2>
+<p>Still trying to understand how Kubernetes works without getting lost in technical terms?</p>
+<p>Here’s a simple way to break it down:</p>
+<p>Think of Kubernetes like a well-managed hotel.</p>
+<p>1️⃣ The Cluster Is the Hotel</p>
+<p>The entire Kubernetes system is like a hotel building.</p>
+<p>It contains everything needed to host and manage guests (applications).</p>
+<p>2️⃣ Nodes Are the Rooms</p>
+<p>Each node is like a room in the hotel.</p>
+<p>These are the machines (physical or virtual) where applications actually run.</p>
+<p>3️⃣ Pods Are the Guests</p>
+<p>Pods are the smallest units in Kubernetes.</p>
+<p>They’re like guests staying in rooms—each one contains what’s needed to run an application.</p>
+<p>4️⃣ Labels &amp; Selectors Are the Booking System</p>
+<p>Hotels organize guests using booking systems.</p>
+<p>Kubernetes uses labels and selectors to track, group, and manage pods efficiently.</p>
+<h3 id="why-kubernetes-matters">Why Kubernetes Matters</h3>
+<p>Managing modern applications is like running a busy hotel.</p>
+<p>Without structure, things quickly become chaotic.</p>
+<p>Kubernetes brings order by enabling:</p>
+<p>✔ High availability — rooms are always ready</p>
+<p>✔ Efficient resource usage — no space is wasted</p>
+<p>✔ Portability — guests can check in anywhere (cloud or on-prem)</p>
+<h3 id="the-bottom-line">The Bottom Line</h3>
+<p>Kubernetes replaces manual coordination with automation.</p>
+<p>So instead of managing every room and guest yourself, the system handles everything efficiently.</p>
+<p>Once you see it this way, Kubernetes becomes less complex and more like a system designed to keep everything running smoothly.</p>
+<p>How do you explain Kubernetes to beginners?</p>
+<p>Share your analogy 👇</p>
+
+		</div>
+	  </div>
+	
+	  <div class="h-entry">
+		
+
 		<a href="https://omololuakapo.com/2026/11/29/142539.html" class="u-url"><time class="dt-published" datetime="2026-11-29 15:25:39 -0600">Nov 29, 2026</time></a>
 
 		<div class="e-content">
