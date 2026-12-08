@@ -25,7 +25,185 @@
 	  <div class="h-entry">
 		
 
-		<a href="https://omololuakapo.com/2026/12/06/what-devops-is-not-avoiding.html" class="u-url"><time class="dt-published" datetime="2026-12-06 15:58:00 -0700">Dec 6, 2026</time></a>
+		<a href="https://omololuakapo.com/2026/12/08/002239.html" class="u-url"><time class="dt-published" datetime="2026-12-08 01:22:39 -0600">Dec 8, 2026</time></a>
+
+		<div class="e-content">
+			 <h2 id="-the-role-of-docker-and-kubernetes-in-cicd">🚀 The Role of Docker and Kubernetes in CI/CD</h2>
+<p>A pipeline that builds your code is only half the job.</p>
+<p>The other half is getting that code running somewhere, the same way, every time. And that is where most pipelines quietly break down. The build passes, the tests pass, and then the application fails on the server because the server is not quite like the laptop it was built on.</p>
+<p>You have heard the sentence before: &ldquo;It works on my machine.&rdquo;</p>
+<p>Docker and Kubernetes exist to make that sentence disappear.</p>
+<p>Here is a simple way to think about it, using shipping containers:</p>
+<h3 id="-docker-is-the-shipping-container-kubernetes-is-the-port-that-loads-it-unloads-it-and-sends-it-where-it-needs-to-go">📦 Docker is the shipping container. Kubernetes is the port that loads it, unloads it, and sends it where it needs to go.</h3>
+<p>Docker packs the application so it travels safely. Kubernetes runs the port so it arrives, scales, and keeps moving.</p>
+<hr>
+<h3 id="1-docker-packs-the-application">1️⃣ Docker Packs the Application</h3>
+<p>A Docker image holds the code, its dependencies, and its configuration, all in one sealed package. The same image that passed the tests is the same image that runs in production.</p>
+<p>Nothing is rebuilt between test and production, and nothing drifts. If it worked in the test environment, it is the same package running live.</p>
+<p>This is the same idea as building once and deploying everywhere, <a href="https://omololuakapo.com/2026/12/03/cicd-for-microservices-what-changes.html">as described in this article</a>. Build the image once, then run that same image wherever it needs to go.</p>
+<h3 id="2-kubernetes-decides-where-it-runs">2️⃣ Kubernetes Decides Where It Runs</h3>
+<p>A container on its own does not solve scaling, restarts, or traffic. Someone has to decide how many copies run, where they run, and what happens when one of them crashes.</p>
+<p>That is Kubernetes. It schedules containers onto machines, keeps the number of copies you asked for, restarts the ones that fail, and spreads traffic across the healthy ones.</p>
+<p>Your pipeline ships the container. Kubernetes keeps it running.</p>
+<h3 id="3-together-they-make-deploys-boring">3️⃣ Together They Make Deploys Boring</h3>
+<p>With Docker and Kubernetes, a deploy is a new version of an image, rolled out a few containers at a time.</p>
+<p>Kubernetes starts the new version next to the old one, checks that it is healthy, and only then sends it traffic. If the new version is broken, it rolls back to the previous image, and the users never notice.</p>
+<p>That is what a safe release looks like, and it changes how you choose between delivery and deployment, <a href="https://omololuakapo.com/2026/11/26/continuous-deployment-vs-continuous-delivery.html">as described in this article</a>. Some services can roll out automatically on every merge. Others keep a human in the loop for the final release. The pipeline should let each service choose.</p>
+<h3 id="4-keep-images-small-and-safe">4️⃣ Keep Images Small and Safe</h3>
+<p>A container image is only as good as what is inside it. Big images are slow to build, slow to ship, and hard to trust.</p>
+<p>Build small images with multi stage builds, so the finished image carries only what the application needs to run. Scan every image for known vulnerabilities before it ships, and never bake secrets into an image. Secrets belong in a secret manager, not in a layer anyone can read.</p>
+<p>Keeping images small and clean is part of building a pipeline you can trust, <a href="https://omololuakapo.com/2026/11/24/013242.html">from this article</a>.</p>
+<h3 id="5-let-the-pipeline-talk-to-the-cluster">5️⃣ Let the Pipeline Talk to the Cluster</h3>
+<p>The pipeline and the cluster should agree on one thing: what is running right now.</p>
+<p>The pipeline builds the image, tags it with the commit, and pushes it to a registry. The cluster runs the version that is declared, nothing more. When the declaration changes, the cluster moves to the new version on its own.</p>
+<p>This is GitOps in practice: the desired state lives in Git, the pipeline builds it, and the cluster follows it. A rollback is a revert in Git, not a late night scramble.</p>
+<h3 id="6-watch-what-you-ship">6️⃣ Watch What You Ship</h3>
+<p>Containers come and go quickly, and a container that is running is not always a container that is ready.</p>
+<p>Every container should answer health checks, so the cluster knows when to send it traffic and when to restart it. And every container should log the same way, so one request can be followed across services when something goes wrong.</p>
+<p>If you cannot see what your containers are doing, you cannot fix them fast, no matter how good the pipeline is.</p>
+<hr>
+<h3 id="-without-docker-and-kubernetes-vs-with-docker-and-kubernetes">📊 Without Docker and Kubernetes vs. With Docker and Kubernetes</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Without Docker and Kubernetes</th>
+<th>With Docker and Kubernetes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Builds</td>
+<td>Rebuilt or reconfigured per environment</td>
+<td>One image built once, run everywhere</td>
+</tr>
+<tr>
+<td>Deploys</td>
+<td>Manual steps, different on each server</td>
+<td>Rolling updates, same steps every time</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Add a server by hand</td>
+<td>Replicas scale up and down on demand</td>
+</tr>
+<tr>
+<td>Failures</td>
+<td>A crash means a page at 3 a.m.</td>
+<td>Failed containers restart on their own</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Rebuild or restore by hand</td>
+<td>Roll back to the previous image</td>
+</tr>
+<tr>
+<td>Visibility</td>
+<td>Logs scattered across servers</td>
+<td>Shared logging and health checks</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="-docker-and-kubernetes-pipeline-checklist">✅ Docker and Kubernetes Pipeline Checklist</h3>
+<p>Before you call your pipeline ready for containers, ask:</p>
+<p>✅ Does the pipeline build one image and ship that same image to every environment?</p>
+<p>✅ Does Kubernetes keep the right number of copies running and restart the ones that fail?</p>
+<p>✅ Are deploys rolling, with automatic rollback to the previous image?</p>
+<p>✅ Are images small, scanned, and free of baked in secrets?</p>
+<p>✅ Does the cluster run only what is declared in Git?</p>
+<p>✅ Can you tell, from health checks and logs, whether each container is ready and working?</p>
+<h3 id="-the-bottom-line">🎯 The Bottom Line</h3>
+<p>Docker and Kubernetes do not replace your pipeline.</p>
+<p>They finish it: Docker makes the build portable, Kubernetes makes the running of it reliable, and together they turn deploys from a risky event into a routine one.</p>
+<p>📦 One sealed container, built once, runs the same everywhere.</p>
+<p>⚓ One port, watching every container, keeps it running and heals it when it breaks.</p>
+<p>🧪 And the pipeline only earns trust when a broken image fails the build, not the user.</p>
+<p>💬 Are you running containers in your pipeline yet, and what would it take to start? 👇</p>
+<p>#DevOps #CICD #Docker #Kubernetes #CloudNative #GitOps #Containers #SoftwareEngineering</p>
+<p><img src="https://omololuakapo.com/uploads/2026/2026-12-08-article-38-diagram.png" alt="The Role of Docker and Kubernetes in CI/CD"></p>
+
+		</div>
+	  </div>
+	
+	  <div class="h-entry">
+		
+
+		<a href="https://omololuakapo.com/2026/12/07/devops-in-the-enterprise-adopting.html" class="u-url"><time class="dt-published" datetime="2026-12-07 11:20:49 -0600">Dec 7, 2026</time></a>
+
+		<div class="e-content">
+			 <p>DevOps in the Enterprise: Adopting at Scale</p>
+<p>Trying to implement DevOps across a large enterprise? It’s not the same as doing it in a startup.</p>
+<p>Here’s a simple way to understand it:</p>
+<p>Think of DevOps in the enterprise like running a large international airport, not a small local airstrip.</p>
+<p>A Small Team Is a Private Airstrip</p>
+<p>In a startup, decisions are fast.</p>
+<p>Fewer teams.</p>
+<p>Less coordination.</p>
+<p>You can change direction quickly because there’s minimal overhead.</p>
+<p>An Enterprise Is a Major Airport</p>
+<p>Thousands of flights.</p>
+<p>Multiple terminals.</p>
+<p>Security, operations, logistics, compliance.</p>
+<p>You can’t just “move fast and hope.”</p>
+<p>Everything must be coordinated.</p>
+<p>Standardization Becomes Essential</p>
+<p>Large airports use standardized procedures.</p>
+<p>Enterprises need:</p>
+<p>· Standard CI/CD pipelines</p>
+<p>· Shared tooling</p>
+<p>· Governance frameworks</p>
+<p>· Clear platform standards</p>
+<p>Without standardization, chaos spreads quickly.</p>
+<p>Platform Engineering Is the Control Tower</p>
+<p>The control tower doesn’t fly planes — it enables them.</p>
+<p>Enterprise DevOps teams build internal platforms so product teams can:</p>
+<p>· Deploy safely</p>
+<p>· Scale automatically</p>
+<p>· Follow compliance rules</p>
+<p>· Move independently without breaking shared systems</p>
+<p>Automation Is Non-Negotiable</p>
+<p>Manual processes don’t scale.</p>
+<p>Automation ensures:</p>
+<p>· Consistency across teams</p>
+<p>· Faster releases</p>
+<p>· Reduced human error</p>
+<p>· Better security enforcement</p>
+<p>At enterprise scale, automation is survival.</p>
+<p>Culture Matters More at Scale</p>
+<p>In large organizations, silos are stronger.</p>
+<p>DevOps success depends on:</p>
+<p>· Executive sponsorship</p>
+<p>· Shared accountability</p>
+<p>· Clear communication</p>
+<p>· Incentives aligned with outcomes</p>
+<p>Tools don’t break silos. Leadership does.</p>
+<p>Observability Is the Radar System</p>
+<p>When systems span multiple regions and cloud providers, visibility is critical.</p>
+<p>Enterprise DevOps relies on:</p>
+<p>· Centralized monitoring</p>
+<p>· Real-time metrics</p>
+<p>· Incident management</p>
+<p>· Feedback loops across departments</p>
+<p>You can’t fix what you can’t see.</p>
+<p>The Big Picture</p>
+<p>Startup DevOps is about speed.</p>
+<p>Enterprise DevOps is about coordinated scale.</p>
+<p>DevOps at scale requires:</p>
+<p>✔ Governance without slowing innovation</p>
+<p>✔ Automation without losing control</p>
+<p>✔ Autonomy with accountability</p>
+<p>When done right, enterprise DevOps transforms complexity into competitive advantage.</p>
+<p>Have you implemented DevOps at scale?</p>
+<p>What was your biggest challenge? 👇</p>
+
+		</div>
+	  </div>
+	
+	  <div class="h-entry">
+		
+
+		<a href="https://omololuakapo.com/2026/12/06/what-devops-is-not-avoiding.html" class="u-url"><time class="dt-published" datetime="2026-12-06 16:58:00 -0600">Dec 6, 2026</time></a>
 
 		<div class="e-content">
 			 <h2 id="what-devops-is-not-avoiding-misconceptions">What DevOps Is Not: Avoiding Misconceptions</h2>
@@ -74,7 +252,7 @@
 	  <div class="h-entry">
 		
 
-		<a href="https://omololuakapo.com/2026/12/05/the-business-value-of-devops.html" class="u-url"><time class="dt-published" datetime="2026-12-05 09:00:41 -0700">Dec 5, 2026</time></a>
+		<a href="https://omololuakapo.com/2026/12/05/the-business-value-of-devops.html" class="u-url"><time class="dt-published" datetime="2026-12-05 10:00:41 -0600">Dec 5, 2026</time></a>
 
 		<div class="e-content">
 			 <h2 id="the-business-value-of-devops-adoption">The Business Value of DevOps Adoption</h2>
@@ -123,7 +301,7 @@
 	  <div class="h-entry">
 		
 
-		<a href="https://omololuakapo.com/2026/12/04/how-devops-improves-timetomarket-struggling.html" class="u-url"><time class="dt-published" datetime="2026-12-04 08:38:28 -0700">Dec 4, 2026</time></a>
+		<a href="https://omololuakapo.com/2026/12/04/how-devops-improves-timetomarket-struggling.html" class="u-url"><time class="dt-published" datetime="2026-12-04 09:38:28 -0600">Dec 4, 2026</time></a>
 
 		<div class="e-content">
 			 <h2 id="how-devops-improves-time-to-market">How DevOps Improves Time-to-Market</h2>
@@ -179,7 +357,7 @@
 	  <div class="h-entry">
 		
 
-		<a href="https://omololuakapo.com/2026/12/03/the-true-roi-of-devops.html" class="u-url"><time class="dt-published" datetime="2026-12-03 08:42:25 -0700">Dec 3, 2026</time></a>
+		<a href="https://omololuakapo.com/2026/12/03/the-true-roi-of-devops.html" class="u-url"><time class="dt-published" datetime="2026-12-03 09:42:25 -0600">Dec 3, 2026</time></a>
 
 		<div class="e-content">
 			 <h2 id="the-true-roi-of-devops-implementation">The True ROI of DevOps Implementation</h2>
@@ -333,7 +511,7 @@
 <p>🧪 And the pipeline only earns trust when a broken contract fails the build, not the user.</p>
 <p>💬 How many services does your pipeline serve today, and which change would help it most? 👇</p>
 <p>#DevOps #CICD #Microservices #CloudNative #GitOps #SRE #CloudComputing #SoftwareEngineering</p>
-<img src="uploads/2026/2026-12-03-article-37-diagram.png" alt="The graphic compares a single pipeline approach in monolithic CI/CD to split pipelines for individual microservices, all using a shared template and warehouse.">
+<img src="https://eu.uploads.micro.blog/275033/2026/2026-12-03-article-37-diagram.png" alt="The graphic compares a single pipeline approach in monolithic CI/CD to split pipelines for individual microservices, all using a shared template and warehouse.">
 
 		</div>
 	  </div>
