@@ -25,6 +25,166 @@
 	  <div class="h-entry">
 		
 
+		<a href="https://omololuakapo.com/2026/12/10/monitoring-and-rollback-strategies-in.html" class="u-url"><time class="dt-published" datetime="2026-12-10 11:41:03 -0600">Dec 10, 2026</time></a>
+
+		<div class="e-content">
+			 <h2 id="-monitoring-and-rollback-strategies-in-cicd">🚀 Monitoring and Rollback Strategies in CI/CD</h2>
+<p>A deploy is not finished when the code goes live.</p>
+<p>It is finished when you know the code is healthy in production, and when you can undo the deploy fast if it is not. Most teams get the first half right and skip the second half, and that is how a small bad release turns into a long bad night.</p>
+<p>Monitoring and rollback are the safety net under every deploy.</p>
+<p>Here is a simple way to think about it, using a car:</p>
+<h3 id="-monitoring-is-the-dashboard-rollback-is-the-reverse-gear">🚗 Monitoring is the dashboard. Rollback is the reverse gear.</h3>
+<p>The dashboard tells you the engine is overheating before it breaks down. The reverse gear gets you out of the wrong street fast. A car with no dashboard and no reverse gear is not a car you want to drive.</p>
+<hr>
+<h3 id="1-monitoring-tells-you-the-truth">1️⃣ Monitoring Tells You the Truth</h3>
+<p>Your pipeline can pass every test and still ship a broken release. Tests check what you thought to check. Production checks everything else.</p>
+<p>That is why every deploy needs monitoring from the first minute it is live. Watch the numbers that matter: error rates, response times, and how many users are hitting problems.</p>
+<p>If the numbers move the wrong way right after a deploy, the deploy is the first suspect, not the last one.</p>
+<h3 id="2-alerts-should-wake-you-only-when-it-matters">2️⃣ Alerts Should Wake You Only When It Matters</h3>
+<p>An alert that fires all the time is worse than no alert at all. People learn to ignore it, and then they ignore the one alert that actually matters.</p>
+<p>Set alerts on symptoms your users feel, not on every small wobble inside the system. A checkout failing is worth a page at 3 a.m. A single server using a little more memory is not.</p>
+<p>Good alerts are rare, clear, and tied to a real problem. Every alert should tell you what is wrong and what to do first.</p>
+<h3 id="3-rollback-is-a-feature-not-a-failure">3️⃣ Rollback Is a Feature, Not a Failure</h3>
+<p>Rolling back is not admitting defeat. It is the plan working as designed.</p>
+<p>With containers, a rollback is a return to the previous image, <a href="https://omololuakapo.com/2026/12/08/002239.html">as described in this article</a>. Kubernetes stops the new version and brings the old one back, and the users never notice. That only works if the old image is still there and still ready to run, so never delete it right after a deploy.</p>
+<p>A team that can roll back in minutes is a team that can deploy with confidence.</p>
+<h3 id="4-roll-back-or-roll-forward">4️⃣ Roll Back or Roll Forward</h3>
+<p>When a release breaks, you have two choices: go back to the last good version, or push a fix forward.</p>
+<p>Roll back when the problem is unclear, when users are affected right now, or when the fix will take a while to build and test. Roll forward when the fix is small, safe, and already tested.</p>
+<p>The rule is simple: protect the users first, then fix the code. A fast rollback buys you the calm time to build the right fix.</p>
+<h3 id="5-automate-the-safety-net">5️⃣ Automate the Safety Net</h3>
+<p>The best rollback is the one nobody has to trigger by hand.</p>
+<p>A canary deploy sends the new version to a small group of users first and watches the numbers. If errors climb, the pipeline rolls back on its own before most users ever see the release. If the numbers stay healthy, the rollout continues to everyone.</p>
+<p>Set the rules in advance: which numbers to watch, how much they can move, and what happens when they do. Then let the pipeline enforce them.</p>
+<h3 id="6-practice-the-rollback-before-you-need-it">6️⃣ Practice the Rollback Before You Need It</h3>
+<p>A rollback you have never tried is a rollback you cannot trust.</p>
+<p>Run a practice rollback the same way you would run a fire drill. Pick a quiet hour, roll a service back to the previous version, and check that everything still works: the data, the logins, and the connections between services.</p>
+<p>If the practice run finds a problem, you found it on a calm afternoon instead of during a real incident at 3 a.m.</p>
+<hr>
+<h3 id="-without-monitoring-and-rollback-vs-with-monitoring-and-rollback">📊 Without Monitoring and Rollback vs. With Monitoring and Rollback</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Without Monitoring and Rollback</th>
+<th>With Monitoring and Rollback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problems</td>
+<td>Found by users, hours later</td>
+<td>Found by alerts, in minutes</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>Noise that everyone ignores</td>
+<td>Rare, clear, and tied to real symptoms</td>
+</tr>
+<tr>
+<td>Bad releases</td>
+<td>Stay live while the team scrambles</td>
+<td>Rolled back in minutes</td>
+</tr>
+<tr>
+<td>Deploys</td>
+<td>Feared, slow, and done rarely</td>
+<td>Routine, fast, and done often</td>
+</tr>
+<tr>
+<td>Incidents</td>
+<td>Long nights and guesswork</td>
+<td>A practiced plan, followed calmly</td>
+</tr>
+<tr>
+<td>Confidence</td>
+<td>Low, because nobody knows what is live</td>
+<td>High, because the numbers say what is live</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="-monitoring-and-rollback-checklist">✅ Monitoring and Rollback Checklist</h3>
+<p>Before you call your pipeline ready for production, ask:</p>
+<p>✅ Does every deploy get watched from the first minute it is live?</p>
+<p>✅ Are alerts tied to symptoms your users feel, not to every small wobble?</p>
+<p>✅ Can you roll back to the previous version in minutes?</p>
+<p>✅ Is the previous image still kept and ready to run after every deploy?</p>
+<p>✅ Does a canary deploy roll back on its own when the numbers go wrong?</p>
+<p>✅ Have you practiced a rollback on a calm day, not just during an incident?</p>
+<h3 id="-the-bottom-line">🎯 The Bottom Line</h3>
+<p>Monitoring and rollback do not slow your pipeline down.</p>
+<p>They are what let it go fast: monitoring tells you the truth about every release, rollback gives you a safe way out, and together they turn deploys from a gamble into a routine.</p>
+<p>📊 A dashboard that tells the truth, in minutes, not hours.</p>
+<p>🔄 A reverse gear that works every time you reach for it.</p>
+<p>🧪 And a pipeline that only earns trust when a bad release is a short story, not a long night.</p>
+<p>💬 When did monitoring or a rollback last save your release, and what would you add to the safety net? 👇</p>
+<p>#DevOps #CICD #Monitoring #Observability #Rollback #CloudNative #SRE #SoftwareEngineering</p>
+<img src="uploads/2026/2026-12-10-article-39-diagram.png" alt=""> 
+
+		</div>
+	  </div>
+	
+	  <div class="h-entry">
+		
+
+		<a href="https://omololuakapo.com/2026/12/08/the-history-of-devops-from.html" class="u-url"><time class="dt-published" datetime="2026-12-08 10:51:07 -0600">Dec 8, 2026</time></a>
+
+		<div class="e-content">
+			 <p>The History of DevOps: From SysAdmin to CloudOps</p>
+<p>Ever wondered how DevOps actually started?</p>
+<p>Here’s a simple way to understand its evolution:</p>
+<p>Think of DevOps like the evolution of transportation.</p>
+<p>The SysAdmin Era: The Bicycle</p>
+<p>In the early days, system administrators (SysAdmins) manually managed servers.</p>
+<p>They:</p>
+<p>· Installed software by hand</p>
+<p>· Fixed outages manually</p>
+<p>· Maintained physical hardware</p>
+<p>It worked but it was slow, reactive, and heavily dependent on individual expertise.</p>
+<p>Like riding a bicycle: reliable, but limited in speed and scale.</p>
+<p>The Agile + Dev Movement: The Motorcycle</p>
+<p>Developers began shipping software faster with Agile practices.</p>
+<p>But operations teams struggled to keep up.</p>
+<p>More speed created more friction.</p>
+<p>It was faster but coordination wasn’t smooth yet.</p>
+<p>The Birth of DevOps: The Car</p>
+<p>Around 2009, DevOps emerged to break down silos between development and operations.</p>
+<p>Now teams:</p>
+<p>· Collaborated closely</p>
+<p>· Automated deployments</p>
+<p>· Shared responsibility for reliability</p>
+<p>This was the shift from “throw it over the wall” to “we build and run this together.”</p>
+<p>Like moving from a motorcycle to a car, more stability and coordination.</p>
+<p>The Cloud Era: The Airplane</p>
+<p>Cloud computing changed everything.</p>
+<p>Infrastructure became code.</p>
+<p>Servers became virtual.</p>
+<p>Scaling became automatic.</p>
+<p>DevOps expanded into CI/CD pipelines, automation, and monitoring at scale.</p>
+<p>Teams could now move globally, not just locally.</p>
+<p>CloudOps &amp; Platform Engineering: The Control Tower</p>
+<p>Today, DevOps has evolved further:</p>
+<p>· CloudOps manages complex cloud environments</p>
+<p>· Platform teams provide internal developer platforms</p>
+<p>· Automation is intelligent</p>
+<p>· Observability is continuous</p>
+<p>It’s not just about delivery anymore, it’s about operating at massive scale.</p>
+<p>The Big Picture</p>
+<p>SysAdmin → Agile → DevOps → CloudOps → Platform Engineering</p>
+<p>DevOps didn’t appear overnight.</p>
+<p>It evolved alongside software, infrastructure, and business demands.</p>
+<p>And it’s still evolving.</p>
+<p>From manual servers to automated cloud platforms, the journey continues.</p>
+<p>Where did you enter the DevOps timeline?</p>
+<p>Share your experience below 👇</p>
+
+		</div>
+	  </div>
+	
+	  <div class="h-entry">
+		
+
 		<a href="https://omololuakapo.com/2026/12/08/002239.html" class="u-url"><time class="dt-published" datetime="2026-12-08 01:22:39 -0600">Dec 8, 2026</time></a>
 
 		<div class="e-content">
@@ -415,7 +575,7 @@
 			<h1><a href="https://omololuakapo.com/2026/12/03/cicd-for-microservices-what-changes.html">CI/CD for Microservices: What Changes?</a></h1>
 		
 
-		<a href="https://omololuakapo.com/2026/12/03/cicd-for-microservices-what-changes.html" class="u-url"><time class="dt-published" datetime="2026-12-03 00:18:55 -0700">Dec 3, 2026</time></a>
+		<a href="https://omololuakapo.com/2026/12/03/cicd-for-microservices-what-changes.html" class="u-url"><time class="dt-published" datetime="2026-12-03 01:18:55 -0600">Dec 3, 2026</time></a>
 
 		<div class="e-content">
 			 <h2 id="-cicd-for-microservices-what-changes">🚀 CI/CD for Microservices: What Changes?</h2>
@@ -511,7 +671,7 @@
 <p>🧪 And the pipeline only earns trust when a broken contract fails the build, not the user.</p>
 <p>💬 How many services does your pipeline serve today, and which change would help it most? 👇</p>
 <p>#DevOps #CICD #Microservices #CloudNative #GitOps #SRE #CloudComputing #SoftwareEngineering</p>
-<img src="https://eu.uploads.micro.blog/275033/2026/2026-12-03-article-37-diagram.png" alt="The graphic compares a single pipeline approach in monolithic CI/CD to split pipelines for individual microservices, all using a shared template and warehouse.">
+<img src="uploads/2026/2026-12-03-article-37-diagram.png" alt="The graphic compares a single pipeline approach in monolithic CI/CD to split pipelines for individual microservices, all using a shared template and warehouse.">
 
 		</div>
 	  </div>
